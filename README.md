@@ -2,8 +2,6 @@
 
 Minimal Manifest V3 Chrome/Edge extension for Vimium-style browser control with Helix keybindings.
 
-![Helixium Preview](assets/preview.png)
-
 ## Install (Unpacked)
 
 1. Open `chrome://extensions` (or `edge://extensions`).
