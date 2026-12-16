@@ -150,7 +150,10 @@
 #helixium-hud[data-mode="NORMAL"] { border-color: var(--hx-border); }
 #helixium-hud[data-mode="INSERT"] { border-color: var(--hx-insert); color: var(--hx-insert); }
 #helixium-hud[data-mode="GOTO"],
-#helixium-hud[data-mode="SPACE"] { border-color: var(--hx-warn); color: var(--hx-warn); }
+#helixium-hud[data-mode="SPACE"],
+#helixium-hud[data-mode="YANK"],
+#helixium-hud[data-mode="VIEW"] { border-color: var(--hx-warn); color: var(--hx-warn); }
+#helixium-hud[data-mode="VISUAL"],
 #helixium-hud[data-mode="HINT"] { border-color: var(--hx-accent); color: var(--hx-accent); }
 
 .hx-badge {

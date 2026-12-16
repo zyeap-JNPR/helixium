@@ -223,6 +223,7 @@
       SPACE: "SPC",
       YANK: "YNK",
       VIEW: "VIW",
+      VISUAL: "SEL",
       HINT: "HNT",
       FIND: "FND",
       MODAL: "PKR",
@@ -756,6 +757,7 @@
         ["Space q", "Close current tab"],
       ]],
       ["Yank & Find", [
+        ["v", "Visual select mode (h/j/k/l/w/b/e, y)"],
         ["y y / Space y", "Yank selection or URL"],
         ["y f", "Yank link URL via hint"],
         ["/", "Find in page"],
@@ -806,6 +808,7 @@
       case "Space": setMode("SPACE"); return true;
       case "y": setMode("YANK"); return true;
       case "z": setMode("VIEW"); return true;
+      case "v": startVisual(); return true;
       case "f": startHints("current"); return true;
       case "F": startHints("new-tab"); return true;
       case "o": openLauncher(false); return true;
@@ -898,6 +901,69 @@
     return true;
   }
 
+  function startVisual() {
+    const sel = window.getSelection();
+    if (!sel) return;
+    if (!sel.rangeCount || sel.isCollapsed) {
+      const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !node.nodeValue.trim()) continue;
+        const parent = node.parentElement;
+        if (!parent) continue;
+        const r = parent.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) continue;
+        const style = getComputedStyle(parent);
+        if (style.visibility === "hidden" || style.display === "none") continue;
+        const offset = node.nodeValue.search(/\S/);
+        sel.collapse(node, Math.max(0, offset));
+        sel.modify?.("extend", "forward", "word");
+        break;
+      }
+    }
+    setMode("VISUAL");
+  }
+
+  function handleVisual(key) {
+    if (/^[1-9]$/.test(key) || (state.count && /^[0-9]$/.test(key))) {
+      state.count += key;
+      renderHud();
+      return true;
+    }
+    const sel = window.getSelection();
+    if (!sel) {
+      setMode("NORMAL");
+      return true;
+    }
+    const count = takeCount();
+    const extend = (dir, gran) => {
+      for (let i = 0; i < count; i++) sel.modify?.("extend", dir, gran);
+    };
+    switch (key) {
+      case "h": extend("backward", "character"); return true;
+      case "l": extend("forward", "character"); return true;
+      case "j": extend("forward", "line"); return true;
+      case "k": extend("backward", "line"); return true;
+      case "w":
+      case "e": extend("forward", "word"); return true;
+      case "b": extend("backward", "word"); return true;
+      case "0": extend("backward", "lineboundary"); return true;
+      case "$": extend("forward", "lineboundary"); return true;
+      case "y":
+        yankSmart();
+        sel.removeAllRanges();
+        setMode("NORMAL");
+        return true;
+      case "v":
+      case "Escape":
+        sel.removeAllRanges();
+        setMode("NORMAL");
+        return true;
+      default:
+        return true;
+    }
+  }
+
   function copyText(text, label) {
     if (!text) return;
     navigator.clipboard?.writeText(text).then(
@@ -970,6 +1036,7 @@
     else if (state.mode === "SPACE") handled = handleSpace(key);
     else if (state.mode === "YANK") handled = handleYank(key);
     else if (state.mode === "VIEW") handled = handleView(key);
+    else if (state.mode === "VISUAL") handled = handleVisual(key);
     else handled = handleNormal(key);
 
     if (handled) {

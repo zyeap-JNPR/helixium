@@ -29,6 +29,7 @@ Minimal Manifest V3 Chrome/Edge extension for Vimium-style browser control with 
 | `Space s` | Toggle smooth scrolling (persisted) |
 | `Space d` | Pause Helixium on current hostname (click toolbar icon to toggle) |
 | `Space q` / `Space y` | Close tab / smart yank |
+| `v` | Visual select mode (`h/j/k/l/w/b/e`, `0`/`$`, `y` yank, `Esc` exit) |
 | `y y` / `y f` | Yank selection (or URL) / yank link URL via hint |
 | `r` | Reload page |
 | `/` , `n` / `N` | Find in page / next / previous match |
