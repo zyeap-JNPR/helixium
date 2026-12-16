@@ -2,6 +2,8 @@
 
 Minimal Manifest V3 Chrome/Edge extension for Vimium-style browser control with Helix keybindings.
 
+![Helixium Preview](assets/preview.png)
+
 ## Install (Unpacked)
 
 1. Open `chrome://extensions` (or `edge://extensions`).
@@ -25,7 +27,7 @@ Minimal Manifest V3 Chrome/Edge extension for Vimium-style browser control with 
 | `g n` / `g p` | Next / previous tab (`g t` / `g T` also work) |
 | `t` / `x` / `X` | New / close / restore closed tab |
 | `Space b` | Fuzzy tab picker |
-| `Space t` | Theme picker (`helix`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox`, `tokyonight`) |
+| `Space t` | Theme picker (`helix`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox`, `tokyonight`, `dracula`, `nord`, `kanagawa`, `rose-pine`) |
 | `Space s` | Toggle smooth scrolling (persisted) |
 | `Space d` | Pause Helixium on current hostname (click toolbar icon to toggle) |
 | `Space q` / `Space y` | Close tab / smart yank |

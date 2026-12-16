@@ -3,7 +3,17 @@
 
   const HINT_CHARS = "sadfjklewcmpgh";
   const SCROLL_STEP = 60;
-  const THEMES = ["helix", "catppuccin-mocha", "catppuccin-latte", "gruvbox", "tokyonight"];
+  const THEMES = [
+    "helix",
+    "catppuccin-mocha",
+    "catppuccin-latte",
+    "gruvbox",
+    "tokyonight",
+    "dracula",
+    "nord",
+    "kanagawa",
+    "rose-pine",
+  ];
 
   function generateHintLabels(count, chars = HINT_CHARS, minLen = 1) {
     if (count <= 0) return [];
