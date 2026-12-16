@@ -22,15 +22,52 @@
     return labels;
   }
 
-  function fuzzyMatch(query, text) {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    const t = text.toLowerCase();
-    let qi = 0;
-    for (let i = 0; i < t.length && qi < q.length; i++) {
-      if (t[i] === q[qi]) qi++;
+  function scoreToken(tok, t) {
+    const subIdx = t.indexOf(tok);
+    if (subIdx !== -1) {
+      const boundary = subIdx === 0 || /[\s/_.-]/.test(t[subIdx - 1]) ? 40 : 0;
+      return 100 + boundary - subIdx * 0.1 - t.length * 0.01;
     }
-    return qi === q.length;
+    let score = 0;
+    let ti = 0;
+    let prevMatch = -2;
+    for (let qi = 0; qi < tok.length; qi++) {
+      const ch = tok[qi];
+      const found = t.indexOf(ch, ti);
+      if (found === -1) return -1;
+      if (found === prevMatch + 1) score += 25;
+      if (found === 0 || /[\s/_.-]/.test(t[found - 1])) score += 20;
+      score += 10 - (found - ti) * 0.5;
+      prevMatch = found;
+      ti = found + 1;
+    }
+    return score - t.length * 0.01;
+  }
+
+  function fuzzyScore(query, text) {
+    const q = query.trim().toLowerCase();
+    if (!q) return 0;
+    const t = text.toLowerCase();
+    let total = 0;
+    for (const tok of q.split(/\s+/)) {
+      const s = scoreToken(tok, t);
+      if (s < 0) return -1;
+      total += s;
+    }
+    return total;
+  }
+
+  function fuzzyMatch(query, text) {
+    return fuzzyScore(query, text) >= 0;
+  }
+
+  function fuzzyFilter(items, query, getText) {
+    if (!query.trim()) return items;
+    return items
+      .map((item) => ({ item, score: fuzzyScore(query, getText(item)) }))
+      .filter((x) => x.score >= 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
   }
 
   function normalizeKey(e) {
@@ -50,7 +87,7 @@
 
   if (typeof window === "undefined" || typeof document === "undefined") {
     if (typeof module !== "undefined") {
-      module.exports = { generateHintLabels, fuzzyMatch, normalizeKey, resolveInputUrl };
+      module.exports = { generateHintLabels, fuzzyMatch, fuzzyScore, fuzzyFilter, normalizeKey, resolveInputUrl };
     }
     return;
   }
@@ -425,7 +462,7 @@
       };
 
       input.addEventListener("input", () => {
-        filtered = tabs.filter((t) => fuzzyMatch(input.value, `${t.title} ${t.url}`));
+        filtered = fuzzyFilter(tabs, input.value, (t) => `${t.title} ${t.url}`);
         selected = 0;
         render();
       });
@@ -501,7 +538,7 @@
     };
 
     input.addEventListener("input", () => {
-      filtered = THEMES.filter((t) => fuzzyMatch(input.value, t));
+      filtered = fuzzyFilter(THEMES, input.value, (t) => t);
       selected = 0;
       render();
     });
@@ -566,6 +603,7 @@
     modalEl.append(input, list);
     document.documentElement.appendChild(modalEl);
 
+    let allItems = [];
     let items = [];
     let selected = -1;
 
@@ -579,13 +617,27 @@
             </div>`
         )
         .join("");
+      const selEl = list.querySelector('[data-selected="true"]');
+      if (selEl) selEl.scrollIntoView({ block: "nearest" });
+    };
+
+    const filterItems = () => {
+      items = fuzzyFilter(allItems, input.value, (it) => `${it.title} ${it.url}`).slice(0, 25);
+      selected = items.length && input.value.trim() ? 0 : -1;
+      render();
     };
 
     const queryPlaces = (q) => {
       send({ type: "search-places", query: q }, (res) => {
-        items = Array.isArray(res) ? res : [];
-        selected = items.length && q.trim() ? 0 : -1;
-        render();
+        if (!Array.isArray(res)) return;
+        const seen = new Set(allItems.map((it) => it.url));
+        for (const it of res) {
+          if (!seen.has(it.url)) {
+            seen.add(it.url);
+            allItems.push(it);
+          }
+        }
+        filterItems();
       });
     };
 
@@ -599,7 +651,10 @@
       if (target) send({ type: "open-url", url: target, newTab });
     };
 
-    input.addEventListener("input", () => queryPlaces(input.value));
+    input.addEventListener("input", () => {
+      filterItems();
+      if (input.value.trim()) queryPlaces(input.value);
+    });
     input.addEventListener("keydown", (e) => {
       e.stopPropagation();
       if (e.key === "Escape") {

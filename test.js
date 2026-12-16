@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { generateHintLabels, fuzzyMatch, normalizeKey, resolveInputUrl } = require("./content.js");
+const { generateHintLabels, fuzzyMatch, fuzzyFilter, normalizeKey, resolveInputUrl } = require("./content.js");
 
 assert.deepEqual(generateHintLabels(0), []);
 const small = generateHintLabels(3);
@@ -17,7 +17,22 @@ assert.equal(forcedTwo.length, 3);
 assert.ok(forcedTwo.every((l) => l.length === 2));
 
 assert.equal(fuzzyMatch("gh", "GitHub - Pull Requests"), true);
+assert.equal(fuzzyMatch("gh pr", "GitHub - Pull Requests"), true);
 assert.equal(fuzzyMatch("xyz", "GitHub"), false);
+
+const ranked = fuzzyFilter(
+  ["alpha beta gamma", "catppuccin-latte", "catppuccin-mocha", "my cat app"],
+  "cat mo",
+  (x) => x
+);
+assert.deepEqual(ranked, ["catppuccin-mocha"]);
+
+const rankedSingle = fuzzyFilter(
+  ["google.com/search?q=cat", "catppuccin-mocha", "my-other-cat"],
+  "cat",
+  (x) => x
+);
+assert.equal(rankedSingle[0], "catppuccin-mocha");
 
 assert.equal(normalizeKey({ key: "d", ctrlKey: true, metaKey: false, altKey: false }), "C-d");
 assert.equal(normalizeKey({ key: " ", ctrlKey: false, metaKey: false, altKey: false }), "Space");

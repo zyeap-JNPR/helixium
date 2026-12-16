@@ -57,8 +57,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case "search-places": {
       const q = (msg.query || "").trim();
       Promise.all([
-        chrome.history.search({ text: q, maxResults: 25 }),
-        q ? chrome.bookmarks.search(q) : chrome.bookmarks.getRecent(15),
+        chrome.history.search({ text: "", maxResults: 200 }),
+        q ? chrome.bookmarks.search(q) : chrome.bookmarks.getRecent(50),
       ]).then(([hist, bms]) => {
         const seen = new Set();
         const items = [];
@@ -66,7 +66,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           if (!entry.url || seen.has(entry.url)) continue;
           seen.add(entry.url);
           items.push({ title: entry.title || entry.url, url: entry.url });
-          if (items.length >= 25) break;
         }
         sendResponse(items);
       });
