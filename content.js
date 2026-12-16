@@ -721,31 +721,54 @@
     setMode("MODAL");
     modalEl = document.createElement("div");
     modalEl.id = "helixium-modal";
+    modalEl.className = "hx-help-modal";
     applyTheme(modalEl);
-    const rows = [
-      ["j / k / h / l", "Scroll down / up / left / right"],
-      ["d / C-d, u / C-u", "Half-page down / up"],
-      ["C-f / C-b", "Full-page down / up"],
-      ["g g / g e", "Top / bottom of page"],
-      ["g h / g l", "Far left / right"],
-      ["g w", "Jump to element (2-char label)"],
-      ["z z", "Center focused element"],
-      ["f / F", "Link hints (same / new tab)"],
-      ["o / O", "Open URL/history/bookmark (same / new)"],
-      ["H / L", "History back / forward"],
-      ["g n / g p", "Next / previous tab"],
-      ["t / x / X", "New / close / restore tab"],
-      ["Space b / Space t", "Tab picker / theme picker"],
-      ["Space s / Space d", "Smooth scroll / pause on site"],
-      ["y y / y f", "Yank selection or URL / yank link"],
-      ["Space q / Space y", "Close tab / smart yank"],
-      ["r / R", "Reload / hard reload"],
-      ["/ , n / N", "Find / next / prev match"],
-      ["i / Esc", "Focus input / exit mode"],
-      ["?", "Toggle this help"],
+    const sections = [
+      ["Scrolling & View", [
+        ["j / k / h / l", "Scroll down / up / left / right"],
+        ["d / C-d, u / C-u", "Half-page down / up"],
+        ["C-f / C-b", "Full-page down / up"],
+        ["g g / g e", "Top / bottom of page"],
+        ["g h / g l", "Far left / right"],
+        ["z z", "Center focused element"],
+      ]],
+      ["Links & Navigation", [
+        ["f / F", "Link hints (same / new tab)"],
+        ["g w", "Jump to element (2-char label)"],
+        ["H / L", "History back / forward"],
+        ["r / R", "Reload page"],
+      ]],
+      ["Tabs & Launcher", [
+        ["o / O", "Open URL / history / bookmark"],
+        ["Space b", "Fuzzy tab picker"],
+        ["g n / g p", "Next / previous tab"],
+        ["t / x / X", "New / close / restore tab"],
+        ["Space q", "Close current tab"],
+      ]],
+      ["Yank & Find", [
+        ["y y / Space y", "Yank selection or URL"],
+        ["y f", "Yank link URL via hint"],
+        ["/", "Find in page"],
+        ["n / N", "Next / previous match"],
+      ]],
+      ["Modes & Settings", [
+        ["i / Esc", "Focus input / exit mode"],
+        ["Space t", "Theme picker"],
+        ["Space s", "Toggle smooth scroll"],
+        ["Space d", "Pause on current site"],
+        ["?", "Toggle this help"],
+      ]],
     ];
-    modalEl.innerHTML = `<div class="hx-help-grid">${rows
-      .map(([k, d]) => `<div class="hx-help-row"><span class="hx-help-key">${escapeHtml(k)}</span><span>${escapeHtml(d)}</span></div>`)
+    modalEl.innerHTML = `<div class="hx-help-sections">${sections
+      .map(
+        ([title, rows]) =>
+          `<div><div class="hx-help-title">${escapeHtml(title)}</div>${rows
+            .map(
+              ([k, d]) =>
+                `<div class="hx-help-row"><span class="hx-help-key">${escapeHtml(k)}</span><span class="hx-help-desc">${escapeHtml(d)}</span></div>`
+            )
+            .join("")}</div>`
+      )
       .join("")}</div>`;
     document.documentElement.appendChild(modalEl);
   }
