@@ -143,14 +143,17 @@
 
   function send(msg, cb) {
     try {
-      chrome.runtime.sendMessage(msg, cb);
+      chrome.runtime.sendMessage(msg, (res) => {
+        if (chrome.runtime?.lastError) return;
+        if (cb) cb(res);
+      });
     } catch {
       // Extension context invalidated after reload.
     }
   }
 
   function applyTheme(el) {
-    if (el) el.dataset.hxTheme = state.theme;
+    if (el) el.setAttribute("data-hx-theme", state.theme);
   }
 
   function syncDisabled() {
@@ -229,7 +232,7 @@
       MODAL: "PKR",
     }[state.mode] || state.mode;
 
-    el.dataset.mode = state.mode;
+    el.setAttribute("data-mode", state.mode);
     const parts = [`<span class="hx-badge">${short}</span>`];
     if (state.count) parts.push(`<span>${state.count}</span>`);
     if (extra) parts.push(`<span>${escapeHtml(extra)}</span>`);
@@ -500,7 +503,7 @@
       list.addEventListener("click", (e) => {
         const item = e.target.closest(".hx-item");
         if (!item) return;
-        selected = Number(item.dataset.idx);
+        selected = Number(item.getAttribute("data-idx"));
         pick();
       });
 
@@ -576,7 +579,7 @@
     list.addEventListener("click", (e) => {
       const item = e.target.closest(".hx-item");
       if (!item) return;
-      selected = Number(item.dataset.idx);
+      selected = Number(item.getAttribute("data-idx"));
       pick();
     });
 
@@ -688,7 +691,7 @@
     list.addEventListener("click", (e) => {
       const row = e.target.closest(".hx-item");
       if (!row) return;
-      selected = Number(row.dataset.idx);
+      selected = Number(row.getAttribute("data-idx"));
       launch();
     });
 
