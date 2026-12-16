@@ -1,0 +1,204 @@
+#helixium-hud,
+#helixium-modal,
+#helixium-hints {
+  all: initial;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  z-index: 2147483647;
+  --hx-bg: #1f1b2e;
+  --hx-bg-alt: #383056;
+  --hx-fg: #e4def7;
+  --hx-muted: #9b92b8;
+  --hx-border: #6c5ce7;
+  --hx-accent: #f5c2e7;
+  --hx-insert: #4ec9b0;
+  --hx-warn: #e5c07b;
+  --hx-hint-bg: #f5e0dc;
+  --hx-hint-fg: #1e1e2e;
+  --hx-hint-match: #8839ef;
+}
+
+:is(#helixium-hud, #helixium-modal, #helixium-hints)[data-hx-theme="catppuccin-mocha"] {
+  --hx-bg: #1e1e2e;
+  --hx-bg-alt: #313244;
+  --hx-fg: #cdd6f4;
+  --hx-muted: #a6adc8;
+  --hx-border: #cba6f7;
+  --hx-accent: #f5c2e7;
+  --hx-insert: #a6e3a1;
+  --hx-warn: #f9e2af;
+  --hx-hint-bg: #f9e2af;
+  --hx-hint-fg: #1e1e2e;
+  --hx-hint-match: #f38ba8;
+}
+
+:is(#helixium-hud, #helixium-modal, #helixium-hints)[data-hx-theme="catppuccin-latte"] {
+  --hx-bg: #eff1f5;
+  --hx-bg-alt: #ccd0da;
+  --hx-fg: #4c4f69;
+  --hx-muted: #6c6f85;
+  --hx-border: #8839ef;
+  --hx-accent: #ea76cb;
+  --hx-insert: #40a02b;
+  --hx-warn: #df8e1d;
+  --hx-hint-bg: #df8e1d;
+  --hx-hint-fg: #eff1f5;
+  --hx-hint-match: #d20f39;
+}
+
+:is(#helixium-hud, #helixium-modal, #helixium-hints)[data-hx-theme="gruvbox"] {
+  --hx-bg: #282828;
+  --hx-bg-alt: #3c3836;
+  --hx-fg: #ebdbb2;
+  --hx-muted: #a89984;
+  --hx-border: #d79921;
+  --hx-accent: #fe8019;
+  --hx-insert: #b8bb26;
+  --hx-warn: #fabd2f;
+  --hx-hint-bg: #fabd2f;
+  --hx-hint-fg: #282828;
+  --hx-hint-match: #fb4934;
+}
+
+:is(#helixium-hud, #helixium-modal, #helixium-hints)[data-hx-theme="tokyonight"] {
+  --hx-bg: #1a1b26;
+  --hx-bg-alt: #292e42;
+  --hx-fg: #c0caf5;
+  --hx-muted: #565f89;
+  --hx-border: #7aa2f7;
+  --hx-accent: #bb9af7;
+  --hx-insert: #9ece6a;
+  --hx-warn: #e0af68;
+  --hx-hint-bg: #e0af68;
+  --hx-hint-fg: #1a1b26;
+  --hx-hint-match: #f7768e;
+}
+
+#helixium-hud {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--hx-bg);
+  color: var(--hx-fg);
+  border: 1px solid var(--hx-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+#helixium-hud[data-mode="NORMAL"] { border-color: var(--hx-border); }
+#helixium-hud[data-mode="INSERT"] { border-color: var(--hx-insert); color: var(--hx-insert); }
+#helixium-hud[data-mode="GOTO"],
+#helixium-hud[data-mode="SPACE"] { border-color: var(--hx-warn); color: var(--hx-warn); }
+#helixium-hud[data-mode="HINT"] { border-color: var(--hx-accent); color: var(--hx-accent); }
+
+.hx-badge {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+#helixium-hints {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hx-hint {
+  position: fixed;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--hx-hint-bg);
+  color: var(--hx-hint-fg);
+  border: 1px solid var(--hx-border);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.hx-hint-matched {
+  color: var(--hx-hint-match);
+}
+
+#helixium-modal {
+  position: fixed;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 90vw);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--hx-bg);
+  color: var(--hx-fg);
+  border: 1px solid var(--hx-border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+#helixium-modal input {
+  all: unset;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hx-bg-alt);
+  color: var(--hx-fg);
+  font-size: 13px;
+}
+
+.hx-list {
+  overflow-y: auto;
+  max-height: 54vh;
+  padding: 4px 0;
+}
+
+.hx-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.hx-item[data-selected="true"] {
+  background: var(--hx-bg-alt);
+  color: var(--hx-fg);
+}
+
+.hx-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hx-item-sub {
+  color: var(--hx-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 45%;
+}
+
+.hx-help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 18px;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.hx-help-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.hx-help-key {
+  color: var(--hx-accent);
+  font-weight: 700;
+}
